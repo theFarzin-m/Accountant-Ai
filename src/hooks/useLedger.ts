@@ -45,7 +45,7 @@ export function useLedger() {
     setLoading(true);
     void refresh();
     const channel = supabase.channel('ledger-live').on('postgres_changes', { event: '*', schema: 'public' }, () => void refresh()).subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    return () => { void supabase?.removeChannel(channel); };
   }, []);
 
   const balances = useMemo(() => accounts.map(account => ({
