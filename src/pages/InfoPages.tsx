@@ -1,0 +1,6 @@
+import { todayJalali, money } from '../lib/format';
+import type { Transaction } from '../types';
+import StatCard from '../components/StatCard';
+export function CalendarPage() { return <section className="panel"><h2>تقویم مالی</h2><p className="muted">تراکنش‌ها با تاریخ شمسی ذخیره می‌شوند. نمای تقویم ماهانه در مرحله بعد به این بخش اضافه می‌شود.</p><div className="calendar-placeholder">{todayJalali()} <br /> برای مشاهده تراکنش‌های یک روز، از فیلتر تاریخ در بخش تراکنش‌ها استفاده کن.</div></section>; }
+export function ReportsPage({ transactions }: { transactions: Transaction[] }) { const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0); const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0); return <section className="panel"><h2>گزارش مالی</h2><div className="stats-grid"><StatCard label="مجموع درآمد ثبت‌شده" value={money(income)} /><StatCard label="مجموع هزینه ثبت‌شده" value={money(expense)} /></div></section>; }
+export function SettingsPage() { return <section className="panel"><h2>تنظیمات و راهنما</h2><p className="muted">اتصال ابری با Supabase انجام می‌شود. کلید محرمانه service_role را هرگز در این پروژه یا فایل env سمت مرورگر قرار نده.</p><p>برای پشتیبان‌گیری و بازیابی JSON و خروجی Excel، می‌توانیم بخش تنظیمات نسخه اول را در مرحله بعد منتقل کنیم.</p></section>; }
