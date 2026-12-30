@@ -8,6 +8,7 @@ import AppHeader from "./components/AppHeader";
 import ErrorBanner from "./components/ErrorBanner";
 import SetupNotice from "./components/SetupNotice";
 import TransactionModal from "./components/TransactionModal";
+import PaymentModal from "./components/PaymentModal";
 import DashboardPage from "./pages/DashboardPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import AccountsPage from "./pages/AccountsPage";
@@ -51,6 +52,19 @@ export default function App() {
 
 function AuthenticatedApp() {
   const ledger = useLedger();
+  const [categoriesState, setCategoriesState] = useState(() => {
+    try { const saved = localStorage.getItem('daftar-hesab-categories'); return saved ? { ...categories, ...JSON.parse(saved) } : categories; } catch { return categories; }
+  });
+  const updateCategories = (next: typeof categories) => { setCategoriesState(next); localStorage.setItem('daftar-hesab-categories', JSON.stringify(next)); };
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('daftar-hesab-theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+  const toggleTheme = () => setTheme(current => {
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('daftar-hesab-theme', next);
+    return next;
+  });
   const signOut = async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
@@ -93,8 +107,15 @@ function AuthenticatedApp() {
           <AccountsPage
             balances={ledger.balances}
             name={ledger.accountName}
+            initialBalance={ledger.accountInitialBalance}
             onNameChange={ledger.setAccountName}
+            onInitialBalanceChange={ledger.setAccountInitialBalance}
             onAdd={() => void ledger.addAccount()}
+            onUpdate={ledger.updateAccount}
+            onTransfer={ledger.transferBetweenAccounts}
+            onUpdateTransfer={ledger.updateTransfer}
+            onDeleteTransfer={ledger.deleteTransfer}
+            transfers={ledger.transfers}
           />
         );
       case "people":
@@ -102,31 +123,41 @@ function AuthenticatedApp() {
           <PeoplePage
             people={ledger.people}
             transactions={ledger.transactions}
+            payments={ledger.payments}
             name={ledger.personName}
             phone={ledger.personPhone}
+            openingBalance={ledger.personOpeningBalance}
+            openingType={ledger.personOpeningType}
             onNameChange={ledger.setPersonName}
             onPhoneChange={ledger.setPersonPhone}
+            onOpeningBalanceChange={ledger.setPersonOpeningBalance}
+            onOpeningTypeChange={ledger.setPersonOpeningType}
             onAdd={() => void ledger.addPerson()}
+            onUpdate={ledger.updatePerson}
+            onSettlement={ledger.openSettlement}
           />
         );
       case "calendar":
-        return <CalendarPage />;
+        return <CalendarPage transactions={ledger.transactions} />;
       case "reports":
         return <ReportsPage transactions={ledger.transactions} />;
       case "settings":
-        return <SettingsPage />;
+        return <SettingsPage theme={theme} onToggleTheme={toggleTheme} connected={isSupabaseConfigured} categories={categoriesState} onCategoriesChange={updateCategories} backupData={{ exportedAt: new Date().toISOString(), transactions: ledger.transactions, accounts: ledger.accounts, people: ledger.people }} onClearData={ledger.clearAllFinancialData} />;
     }
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <AppSidebar page={ledger.page} onNavigate={ledger.setPage} />
       <main className="main">
         <AppHeader
           page={ledger.page}
           connected={isSupabaseConfigured}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onAdd={ledger.openNewTransaction}
           onSignOut={signOut}
+          lastActivityAt={ledger.lastActivityAt}
         />
         {!isSupabaseConfigured && <SetupNotice />}
         <ErrorBanner
@@ -141,13 +172,14 @@ function AuthenticatedApp() {
           form={ledger.form}
           accounts={ledger.accounts}
           people={ledger.people}
-          categories={categories}
+          categories={categoriesState}
           onFormChange={ledger.setForm}
           onClose={() => ledger.setModal(false)}
           onSubmit={ledger.saveTransaction}
           onAddPerson={ledger.addPersonFromModal}
         />
       )}
+      {ledger.paymentTarget && (() => { const target = ledger.transactions.find(item => item.id === ledger.paymentTarget); return target ? <PaymentModal transaction={target} payments={ledger.payments.filter(item => item.transaction_id === target.id)} accounts={ledger.accounts} onClose={() => ledger.setPaymentTarget(null)} onSave={async payment => { const saved = await ledger.addPayment(target.id, payment); if (saved) ledger.setPaymentTarget(null); return saved; }} onUpdate={ledger.updatePayment} onDelete={ledger.deletePayment} /> : null; })()}
     </div>
   );
 }

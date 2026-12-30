@@ -1,25 +1,28 @@
 import { useState } from "react";
-import type { Account, Transaction, TransactionType } from "../types";
+import { Pencil, Trash2 } from 'lucide-react';
+import type { Account, Transaction, TransactionPayment } from "../types";
 import { money, todayJalali } from "../lib/format";
 
 type Props = {
   transaction: Transaction;
-  payments: Transaction[];
+  payments: TransactionPayment[];
   accounts: Account[];
   onClose: () => void;
+  onUpdate: (id: string, payment: { amount: number; account_id: string; date: string; note: string }) => Promise<boolean>;
+  onDelete: (id: string) => Promise<boolean>;
   onSave: (payment: {
     amount: number;
     account_id: string;
     date: string;
     note: string;
-  }) => void;
+  }) => Promise<boolean>;
 };
 export default function PaymentModal({
   transaction,
   payments,
   accounts,
   onClose,
-  onSave,
+  onSave, onUpdate, onDelete,
 }: Props) {
   const paid = payments.reduce((sum, item) => sum + Number(item.amount), 0);
   const remaining = Math.max(0, transaction.amount - paid);
@@ -27,6 +30,11 @@ export default function PaymentModal({
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [date, setDate] = useState(todayJalali());
   const [note, setNote] = useState("");
+  const [editingPayment, setEditingPayment] = useState<string | null>(null);
+  const [editAmount, setEditAmount] = useState('');
+  const [editAccountId, setEditAccountId] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editNote, setEditNote] = useState('');
   return (
     <div
       className="modal-backdrop"
@@ -38,7 +46,7 @@ export default function PaymentModal({
         className="modal"
         onSubmit={(e) => {
           e.preventDefault();
-          onSave({ amount: Number(amount), account_id: accountId, date, note });
+          void onSave({ amount: Number(amount), account_id: accountId, date, note });
         }}
       >
         <div className="modal-head">
@@ -72,7 +80,7 @@ export default function PaymentModal({
                     "حساب نامشخص"}
                 </small>
               </div>
-              <span>{item.note || ""}</span>
+              {editingPayment === item.id ? <div className="payment-edit-fields"><input aria-label="مبلغ پرداخت" type="number" min="1" value={editAmount} onChange={event => setEditAmount(event.target.value)} /><select aria-label="حساب پرداخت" value={editAccountId} onChange={event => setEditAccountId(event.target.value)}>{accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</select><input aria-label="تاریخ پرداخت" value={editDate} onChange={event => setEditDate(event.target.value)} /><input aria-label="توضیحات پرداخت" value={editNote} onChange={event => setEditNote(event.target.value)} /><button type="button" className="primary small-action" onClick={async () => { const ok = await onUpdate(item.id, { amount: Number(editAmount), account_id: editAccountId, date: editDate, note: editNote }); if (ok) setEditingPayment(null); }}>ذخیره</button><button type="button" className="secondary small-action" onClick={() => setEditingPayment(null)}>لغو</button></div> : <><span>{item.note || ""}</span><div className="entity-actions"><button type="button" className="icon-button" aria-label="ویرایش پرداخت" onClick={() => { setEditingPayment(item.id); setEditAmount(String(item.amount)); setEditAccountId(item.account_id); setEditDate(item.date); setEditNote(item.note || ''); }}><Pencil size={14}/></button><button type="button" className="icon-button danger-icon" aria-label="حذف پرداخت" onClick={() => void onDelete(item.id)}><Trash2 size={14}/></button></div></>}
             </div>
           ))
         ) : (

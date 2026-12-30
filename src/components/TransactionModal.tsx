@@ -96,7 +96,7 @@ export default function TransactionModal({
             </select>
           </label>
           <label>حساب
-            <select required value={form.account_id}
+            <select required={form.is_paid} disabled={!form.is_paid} value={form.account_id}
               onChange={(event) => onFormChange({ ...form, account_id: event.target.value })}>
               <option value="">انتخاب حساب</option>
               {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
@@ -122,10 +122,10 @@ export default function TransactionModal({
             </button>
           </div>}
           <label className="unpaid-option wide">
-            <input type="checkbox" checked={!form.is_paid}
+            <input type="checkbox" disabled={Boolean(editing)} checked={!form.is_paid}
               onChange={event => onFormChange({ ...form, is_paid: !event.target.checked })} />
-            <span>پرداخت نشده</span>
-            <small>{form.type === 'income' ? 'این مبلغ به بدهی مشتری به من اضافه می‌شود.' : 'این مبلغ به بدهی من به مشتری اضافه می‌شود.'}</small>
+            <span>{editing ? 'وضعیت پرداخت از بخش تسویه مدیریت می‌شود' : 'پرداخت نشده'}</span>
+            <small>{form.type === 'income' ? 'این مبلغ به طلب از مشتری اضافه می‌شود و هنگام دریافت، حساب را انتخاب می‌کنی.' : 'این مبلغ به بدهی تو اضافه می‌شود و هنگام پرداخت، حساب را انتخاب می‌کنی.'}</small>
           </label>
           <label className="wide">توضیحات
             <textarea rows={2} value={form.note}
