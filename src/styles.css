@@ -1100,3 +1100,134 @@ td {
 
 .last-activity { margin-top: 5px; color: var(--muted, #777); font-size: 12px; line-height: 1.6; }
 .last-activity strong { color: var(--text, inherit); font-weight: 600; }
+
+/* Transaction account filter and refined calendar transaction cards */
+.transactions-page { min-width: 0; }
+.transactions-heading { align-items: center; }
+.transactions-heading > div:first-child p { margin: 5px 0 0; font-size: 11px; }
+.transactions-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 13px; margin: 12px 0 14px; border: 1px solid #e7edf5; border-radius: 12px; background: #f8faff; }
+.transactions-filter-row > label { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 11px; font-weight: 700; }
+.transactions-filter-row select { min-width: 180px; max-width: 100%; padding: 8px 10px; border: 1px solid #dce4ef; border-radius: 9px; background: #fff; color: #263650; }
+.transactions-result-count { margin-inline-start: auto; color: #78869a; font-size: 11px; }
+.transactions-filter-row .clear-filters { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #2457d6; font-size: 11px; }
+.calendar-selected-heading { margin-top: 22px; }
+.calendar-transactions { gap: 10px; margin-top: 12px; }
+.calendar-transaction { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid #e8edf4; border-radius: 13px; background: #fff; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.calendar-transaction:hover { border-color: #cbd8ee; box-shadow: 0 5px 18px #1d35570c; transform: translateY(-1px); }
+.calendar-transaction-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; font-size: 23px; font-weight: 800; }
+.calendar-transaction-icon.income { background: #e8f7f0; color: #138a62; }
+.calendar-transaction-icon.expense { background: #fff0f1; color: #d84d59; }
+.calendar-transaction-info { min-width: 0; display: grid; gap: 7px; }
+.calendar-transaction-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.calendar-transaction-title b { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.calendar-type-pill { padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.calendar-type-pill.income { background: #e8f7f0; color: #138a62; }
+.calendar-type-pill.expense { background: #fff0f1; color: #d84d59; }
+.calendar-transaction-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; color: #8490a2; font-size: 10px; }
+.calendar-transaction-meta span + span::before { content: '•'; margin-inline-end: 9px; color: #b4bdca; }
+.calendar-transaction-amount { white-space: nowrap; font-size: 13px; direction: rtl; }
+.calendar-transaction-amount.income { color: #138a62; }
+.calendar-transaction-amount.expense { color: #d84d59; }
+.app-shell[data-theme="dark"] .transactions-filter-row { background: #172235; border-color: #304057; }
+.app-shell[data-theme="dark"] .transactions-filter-row select { background: #101b2e; border-color: #35445a; color: #e5eaf3; }
+.app-shell[data-theme="dark"] .calendar-transaction { background: #17243b; border-color: #304057; }
+.app-shell[data-theme="dark"] .calendar-transaction:hover { border-color: #49658c; }
+
+/* Responsive layout refinements for phones and narrow tablets */
+@media (max-width: 950px) {
+  .app-shell { display: flex; flex-direction: column; }
+  .sidebar { position: relative; top: auto; width: 100%; height: auto; min-width: 0; padding: 10px 12px; }
+  .brand { padding: 2px 5px 9px; }
+  .sidebar nav { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 3px; }
+  .nav-item { flex: 0 0 auto; }
+  .main { width: 100%; max-width: none; padding: 18px clamp(12px, 2.5vw, 24px); }
+  .side-bottom { display: none; }
+}
+@media (max-width: 700px) {
+  .topbar { align-items: flex-start; flex-wrap: wrap; margin-bottom: 17px; }
+  .topbar > div:first-child { min-width: 0; }
+  .top-actions { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 7px; }
+  .sync-state { display: none; }
+  .top-actions .primary, .top-actions .theme-toggle { min-height: 38px; }
+  .section-head, .transactions-heading { align-items: stretch; flex-direction: column; gap: 12px; }
+  .transactions-heading .search-box { width: 100%; }
+  .transactions-filter-row { align-items: stretch; }
+  .transactions-filter-row > label { flex: 0 0 100%; }
+  .transactions-filter-row select { flex: 1 1 100%; min-width: 0; width: 100%; }
+  .transactions-result-count { margin-inline-start: 0; }
+  .calendar-heading { align-items: stretch; flex-direction: column; }
+  .calendar-month-nav { justify-content: space-between; }
+  .calendar-grid { gap: 3px; margin-top: 13px; }
+  .calendar-weekday { padding: 7px 0; font-size: 10px; }
+  .calendar-cell { min-height: 62px; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 8px; }
+  .calendar-cell b { font-size: 12px; }
+  .calendar-cell small { display: none; }
+  .calendar-cell em { max-width: 100%; font-size: 8px; }
+  .calendar-transaction { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; padding: 11px; }
+  .calendar-transaction-icon { width: 32px; height: 32px; border-radius: 10px; font-size: 19px; }
+  .calendar-transaction-amount { grid-column: 2; justify-self: start; font-size: 12px; }
+  .calendar-transaction-meta { gap: 4px 8px; }
+  .report-date-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-date-controls button { grid-column: 1 / -1; }
+  .entity-page-heading { flex-wrap: wrap; }
+  .modal { width: min(100%, 560px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .modal-actions { flex-wrap: wrap; }
+}
+@media (max-width: 520px) {
+  .main { padding: 12px 9px; }
+  .sidebar { padding: 8px; }
+  .brand { padding-inline: 4px; }
+  .nav-item { padding: 9px; gap: 7px; font-size: 11px; }
+  .nav-item svg { width: 16px; height: 16px; }
+  h1 { font-size: 18px; }
+  .top-actions { width: 100%; justify-content: space-between; }
+  .top-actions .primary { padding: 9px 10px; font-size: 11px; }
+  .panel, .stat-card { border-radius: 12px; }
+  .stats-grid { gap: 7px; }
+  .stat-card { padding: 11px; }
+  .stat-card > strong { font-size: 14px; overflow-wrap: anywhere; }
+  .calendar-selected-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .person-history-modal { width: 100%; }
+  .person-history-entry-head { flex-direction: column; }
+  .person-history-entry-meta { gap: 6px 10px; }
+  .backup-actions, .entity-actions { width: 100%; }
+  .backup-actions button, .entity-actions button { max-width: 100%; }
+  .account-transfer-panel { padding: 13px; }
+  .transfer-grid { gap: 10px; }
+  .report-date-controls { grid-template-columns: 1fr; }
+  .report-date-controls button { grid-column: auto; }
+}
+@media (max-width: 600px) {
+  .table-wrap { overflow: visible; }
+  .table-wrap table { display: block; width: 100%; white-space: normal; }
+  .table-wrap thead { display: none; }
+  .table-wrap tbody { display: grid; gap: 10px; }
+  .table-wrap tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 8px 11px; border: 1px solid #e7edf4; border-radius: 12px; background: #fff; }
+  .table-wrap tbody td { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 8px 2px; border-bottom: 1px solid #f0f2f6; white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+  .table-wrap tbody td::before { content: attr(data-label); color: #8995a7; font-size: 9px; font-weight: 600; }
+  .table-wrap tbody td:nth-last-child(-n+2) { border-bottom: 0; }
+  .table-wrap tbody td[colspan] { grid-column: 1 / -1; align-items: center; border: 0; }
+  .table-wrap tbody td[colspan]::before { content: none; }
+  .table-wrap .row-actions { gap: 8px; }
+  .app-shell[data-theme="dark"] .table-wrap tbody tr { background: #17243b; border-color: #304057; }
+  .app-shell[data-theme="dark"] .table-wrap tbody td { border-bottom-color: #304057; }
+}
+
+
+/* Full transaction filters: account, person, category, type and Jalali date range */
+.transaction-filter-panel { margin: 14px 0; padding: 14px; border: 1px solid #e5eaf2; border-radius: 14px; background: #f8faff; }
+.transaction-filter-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: #52627a; font-size: 12px; }
+.transaction-filter-title > span { display: inline-flex; align-items: center; gap: 7px; color: #263650; font-weight: 750; }
+.transaction-filter-title small { color: #8793a5; }
+.transaction-filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.transaction-filter-grid label { display: grid; gap: 6px; min-width: 0; color: #66748a; font-size: 11px; font-weight: 650; }
+.transaction-filter-grid input, .transaction-filter-grid select { width: 100%; min-width: 0; min-height: 39px; padding: 8px 10px; border: 1px solid #dce4ef; border-radius: 9px; background: #fff; color: #263650; font: inherit; font-size: 12px; outline: none; }
+.transaction-filter-grid input:focus, .transaction-filter-grid select:focus { border-color: #5279df; box-shadow: 0 0 0 3px #2457d614; }
+.transaction-filter-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e6ebf3; }
+.transaction-filter-footer .clear-filters { border: 0; background: transparent; color: #2457d6; font-size: 11px; }
+.app-shell[data-theme="dark"] .transaction-filter-panel { background: #172235; border-color: #304057; }
+.app-shell[data-theme="dark"] .transaction-filter-title > span { color: #e5eaf3; }
+.app-shell[data-theme="dark"] .transaction-filter-grid input, .app-shell[data-theme="dark"] .transaction-filter-grid select { background: #101b2e; border-color: #35445a; color: #e5eaf3; }
+.app-shell[data-theme="dark"] .transaction-filter-footer { border-top-color: #304057; }
+@media (max-width: 760px) { .transaction-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .transaction-filter-title { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 440px) { .transaction-filter-grid { grid-template-columns: 1fr; } .transaction-filter-panel { padding: 11px; } }

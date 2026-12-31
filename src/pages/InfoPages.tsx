@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Download, Pencil, Plus, Trash2, X } from 'lucide-react';
-import type { Account, Person, Transaction, TransactionType } from '../types';
+import type { Account, Person, Transaction, TransactionPayment, TransactionType } from '../types';
 import { money } from '../lib/format';
 import { currentJalaliMonth, jalaliMonthDays, jalaliMonthLabel, shiftJalaliMonth } from '../lib/jalali';
 import { todayJalali } from '../lib/format';
 import StatCard from '../components/StatCard';
 
-export function CalendarPage({ transactions }: { transactions: Transaction[] }) {
+export function CalendarPage({ transactions, accounts, payments }: { transactions: Transaction[]; accounts: Account[]; payments: TransactionPayment[] }) {
   const today = todayJalali();
   const initial = currentJalaliMonth();
   const [year, setYear] = useState(initial.year);
@@ -45,7 +45,16 @@ export function CalendarPage({ transactions }: { transactions: Transaction[] }) 
       })}
     </div>
     <div className="calendar-selected-heading"><h3>تراکنش‌های {selectedDate}</h3><span>{selectedTransactions.length.toLocaleString('fa-IR')} مورد</span></div>
-    {selectedTransactions.length ? <div className="calendar-transactions">{selectedTransactions.map(transaction => <div className="calendar-transaction" key={transaction.id}><span>{transaction.type === 'income' ? 'درآمد' : 'هزینه'}</span><b>{transaction.title}</b><small>{transaction.category}</small><strong className={transaction.type === 'income' ? 'green' : 'red'}>{transaction.type === 'income' ? '+' : '−'}{money(transaction.amount)}</strong></div>)}</div> : <p className="muted calendar-empty-day">برای این روز تراکنشی ثبت نشده است.</p>}
+    {selectedTransactions.length ? <div className="calendar-transactions">{selectedTransactions.map(transaction => {
+      const transactionPayments = payments.filter(payment => payment.transaction_id === transaction.id);
+      const accountNames = [...new Set(transactionPayments.map(payment => accounts.find(account => account.id === payment.account_id)?.name).filter(Boolean))];
+      const paidAmount = transactionPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+      return <article className="calendar-transaction" key={transaction.id}>
+        <div className={`calendar-transaction-icon ${transaction.type}`} aria-hidden="true">{transaction.type === 'income' ? '↓' : '↑'}</div>
+        <div className="calendar-transaction-info"><div className="calendar-transaction-title"><b>{transaction.title}</b><span className={`calendar-type-pill ${transaction.type}`}>{transaction.type === 'income' ? 'درآمد' : 'هزینه'}</span></div><div className="calendar-transaction-meta"><span>{transaction.category}</span>{accountNames.length > 0 && <span>{accountNames.join('، ')}</span>}<span>{transaction.is_paid === false ? `پرداخت‌شده: ${money(paidAmount)}` : 'تسویه‌شده'}</span></div></div>
+        <strong className={`calendar-transaction-amount ${transaction.type}`}>{transaction.type === 'income' ? '+' : '−'}{money(transaction.amount)}</strong>
+      </article>;
+    })}</div> : <p className="muted calendar-empty-day">برای این روز تراکنشی ثبت نشده است.</p>}
   </section>;
 }
 
@@ -98,7 +107,7 @@ export function ReportsPage({ transactions }: { transactions: Transaction[] }) {
     </div>
     <div className="panel report-category-panel"><h2>بر اساس دسته‌بندی</h2>
       <div className="table-wrap"><table className="report-category-table"><thead><tr><th>دسته‌بندی</th><th>درآمد</th><th>هزینه</th></tr></thead><tbody>
-        {categories.length ? categories.map(([category, totals]) => <tr key={category}><td>{category}</td><td className="green">{money(totals.income)}</td><td className="red">{money(totals.expense)}</td></tr>) : <tr><td colSpan={3} className="muted report-no-data">در این بازه تراکنشی ثبت نشده است.</td></tr>}
+        {categories.length ? categories.map(([category, totals]) => <tr key={category}><td data-label="دسته‌بندی">{category}</td><td data-label="درآمد" className="green">{money(totals.income)}</td><td data-label="هزینه" className="red">{money(totals.expense)}</td></tr>) : <tr><td colSpan={3} className="muted report-no-data">در این بازه تراکنشی ثبت نشده است.</td></tr>}
       </tbody></table></div>
     </div>
   </section>;

@@ -11,6 +11,7 @@ export interface Person {
   phone: string | null;
   opening_balance: number;
   note: string | null;
+  created_at?: string;
 }
 export interface Transaction {
   id: string;

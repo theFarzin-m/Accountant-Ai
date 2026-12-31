@@ -24,6 +24,7 @@ export default function PaymentModal({
   onClose,
   onSave, onUpdate, onDelete,
 }: Props) {
+  const sortedPayments = [...payments].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
   const paid = payments.reduce((sum, item) => sum + Number(item.amount), 0);
   const remaining = Math.max(0, transaction.amount - paid);
   const [amount, setAmount] = useState(String(remaining));
@@ -70,7 +71,7 @@ export default function PaymentModal({
         </div>
         <h3>سوابق پرداخت</h3>
         {payments.length ? (
-          payments.map((item) => (
+          sortedPayments.map((item) => (
             <div className="account-row" key={item.id}>
               <div>
                 <b>{money(item.amount)}</b>

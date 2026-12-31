@@ -30,11 +30,11 @@ export function useLedger() {
     if (!supabase) { setLoading(false); return; }
     setError('');
     const [transactionResult, accountResult, peopleResult, paymentResult, transferResult, activityResult] = await Promise.all([
-      supabase.from('transactions').select('*').order('date', { ascending: false }),
-      supabase.from('accounts').select('*').order('created_at'),
-      supabase.from('people').select('*').order('name'),
-      supabase.from('transaction_payments').select('*').order('date', { ascending: false }),
-      supabase.from('account_transfers').select('*').order('date', { ascending: false }),
+      supabase.from('transactions').select('*').order('created_at', { ascending: false }),
+      supabase.from('accounts').select('*').order('created_at', { ascending: false }),
+      supabase.from('people').select('*').order('created_at', { ascending: false }),
+      supabase.from('transaction_payments').select('*').order('created_at', { ascending: false }),
+      supabase.from('account_transfers').select('*').order('created_at', { ascending: false }),
       supabase.from('ledger_activity').select('last_changed_at').maybeSingle(),
     ]);
     const requestError = transactionResult.error || accountResult.error || peopleResult.error || paymentResult.error || transferResult.error || activityResult.error;
@@ -145,7 +145,7 @@ export function useLedger() {
     if (!supabase) { setError('ابتدا تنظیمات Supabase را در فایل .env وارد کن.'); return null; }
     const { data, error: insertError } = await supabase.from('people').insert({ name, phone: phone || null, opening_balance: 0 }).select('*').single();
     if (insertError || !data) { setError(insertError?.message ?? 'ثبت مشتری انجام نشد.'); return null; }
-    setPeople(current => [...current, data as Person].sort((a, b) => a.name.localeCompare(b.name, 'fa')));
+    setPeople(current => [data as Person, ...current].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')));
     return data as Person;
   };
 

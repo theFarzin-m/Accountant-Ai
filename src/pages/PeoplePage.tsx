@@ -33,12 +33,12 @@ export default function PeoplePage({ people, transactions, payments, name, phone
     {historyPersonId && (() => {
       const person = people.find(item => item.id === historyPersonId);
       if (!person) return null;
-      const personTransactions = transactions.filter(item => item.person_id === person.id).sort((a, b) => b.date.localeCompare(a.date));
+      const personTransactions = transactions.filter(item => item.person_id === person.id).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
       return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setHistoryPersonId(null); }}>
         <section className="modal person-history-modal" role="dialog" aria-modal="true" aria-labelledby="person-history-title">
           <div className="modal-head"><div><h2 id="person-history-title">تاریخچه تراکنش‌ها</h2><p className="muted">{person.name}</p></div><button type="button" className="icon-button" onClick={() => setHistoryPersonId(null)} aria-label="بستن"><X size={18}/></button></div>
           {personTransactions.length ? <div className="person-history-list">{personTransactions.map(transaction => {
-            const transactionPayments = payments.filter(payment => payment.transaction_id === transaction.id).sort((a, b) => b.date.localeCompare(a.date));
+            const transactionPayments = payments.filter(payment => payment.transaction_id === transaction.id).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
             const paid = transactionPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
             return <article className="person-history-entry" key={transaction.id}>
               <div className="person-history-entry-head"><div><b>{transaction.title}</b><small>{transaction.date} · {transaction.category} · {transaction.type === 'income' ? 'طلب از شخص' : 'بدهی به شخص'}</small></div><strong className={transaction.type === 'income' ? 'green' : 'red'}>{money(transaction.amount)}</strong></div>

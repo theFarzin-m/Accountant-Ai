@@ -82,6 +82,7 @@ function AuthenticatedApp() {
             income={ledger.income}
             expense={ledger.expense}
             transactions={ledger.transactions}
+            payments={ledger.payments}
             people={ledger.people}
             accounts={ledger.accounts}
             balances={ledger.balances}
@@ -94,6 +95,7 @@ function AuthenticatedApp() {
         return (
           <TransactionsPage
             rows={ledger.filteredTransactions}
+            payments={ledger.payments}
             people={ledger.people}
             accounts={ledger.accounts}
             query={ledger.query}
@@ -138,7 +140,7 @@ function AuthenticatedApp() {
           />
         );
       case "calendar":
-        return <CalendarPage transactions={ledger.transactions} />;
+        return <CalendarPage transactions={ledger.transactions} accounts={ledger.accounts} payments={ledger.payments} />;
       case "reports":
         return <ReportsPage transactions={ledger.transactions} />;
       case "settings":
